@@ -1,8 +1,8 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
-	"io"
 	"os"
 )
 
@@ -13,19 +13,20 @@ func main() {
 		fmt.Println("Error: " + err.Error())
 	}
 	defer f.Close()
-	buf := make([]byte, 8)
+	line := ""
 	for {
-		n1, err := f.Read(buf)
+		buf := make([]byte, 8)
+		n, err := f.Read(buf)
 		if err != nil {
-			if err != io.EOF {
-				fmt.Println("Something bad " + err.Error())
-				return
-
-			}
-			// fmt.Println("\n\n \t ** End of file **\t \n ")
 			break
-
 		}
-		fmt.Println("read: " + string(buf[:n1]))
+		buf = buf[:n]
+		if i := bytes.IndexByte(buf, '\n'); i != -1 {
+			line += string(buf[:i])
+			buf = buf[i+1:]
+			fmt.Printf("read: %s\n", line)
+			line = ""
+		}
+		line += string(buf)
 	}
 }
